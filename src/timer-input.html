@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Set Reminder</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+    label { display: block; margin-bottom: 4px; font-weight: 600; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+      padding: 6px 8px;
+      font: inherit;
+      border: 1px solid rgba(128, 128, 128, 0.5);
+      border-radius: 6px;
+    }
+    .duration { display: flex; gap: 8px; }
+    .duration > div { flex: 1; }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .buttons .actions { display: flex; gap: 8px; }
+    button {
+      font: inherit;
+      padding: 5px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(128, 128, 128, 0.5);
+      background: transparent;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #d82800;
+      border-color: #d82800;
+      color: white;
+      font-weight: 600;
+    }
+    a.tracker {
+      font-size: 12px;
+      color: #d82800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <form id="form">
+    <div class="duration">
+      <div>
+        <label for="minutes">Minutes</label>
+        <input id="minutes" type="number" min="0" step="1" value="25" />
+      </div>
+      <div>
+        <label for="seconds">Seconds</label>
+        <input id="seconds" type="number" min="0" max="59" step="1" value="0" />
+      </div>
+    </div>
+    <label for="task">Task</label>
+    <input id="task" type="text" maxlength="80" placeholder="e.g. Stand up and stretch" required autofocus />
+    <label class="repeat-row" style="display:flex;align-items:center;gap:7px;font-weight:500;margin-bottom:12px;cursor:pointer;">
+      <input id="repeat" type="checkbox" style="width:auto;margin:0;" />
+      Repeat <span style="opacity:0.6;">— fires again at this interval until cancelled</span>
+    </label>
+    <div class="buttons">
+      <a class="tracker" id="show-tracker">View reminders</a>
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Set ⚽</button>
+      </div>
+    </div>
+  </form>
+  <script>
+    const form = document.getElementById("form");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const minutes = parseInt(document.getElementById("minutes").value, 10) || 0;
+      const seconds = parseInt(document.getElementById("seconds").value, 10) || 0;
+      const text = document.getElementById("task").value.trim();
+      const repeat = document.getElementById("repeat").checked;
+      if (minutes * 60 + seconds < 1 || !text) return;
+      window.api.setReminder(minutes, seconds, text, repeat);
+    });
+    document.getElementById("cancel").addEventListener("click", () => window.api.cancelInput());
+    document.getElementById("show-tracker").addEventListener("click", () => window.api.openTracker());
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") window.api.cancelInput();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Reminder</title>
+  <style>
+    html, body {
+      margin: 0;
+      background: transparent;
+      overflow: hidden;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+    #stage {
+      width: 340px;
+      height: 260px;
+      opacity: 1;
+      transition: opacity 400ms ease-out;
+    }
+    #stage.fading { opacity: 0; }
+    canvas {
+      width: 340px;
+      height: 260px;
+      image-rendering: pixelated;
+      transform-origin: 50% 50%;
+      transition: transform 75ms ease-out;
+    }
+    canvas.pop { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="canvas" width="170" height="130"></canvas>
+  </div>
+  <script src="./overlay.js"></script>
+</body>
+</html>

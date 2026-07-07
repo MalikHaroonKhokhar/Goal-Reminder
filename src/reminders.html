@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Reminders</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      padding: 14px 16px;
+      font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 15px; margin: 0; }
+    button {
+      font: inherit;
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid #d82800;
+      background: #d82800;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .countdown {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 15px;
+      min-width: 62px;
+      color: #d82800;
+    }
+    .countdown.soon { animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+    .info { flex: 1; min-width: 0; }
+    .task {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .fires { font-size: 11px; opacity: 0.6; }
+    .cancel {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.5;
+      font-size: 15px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .cancel:hover { opacity: 1; color: #d82800; }
+    .empty {
+      text-align: center;
+      opacity: 0.55;
+      padding: 42px 0;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Reminders</h1>
+    <button id="new">New Reminder</button>
+  </header>
+  <ul id="list"></ul>
+  <div class="empty" id="empty" hidden>No reminders yet.<br />Set one and go score some goals ⚽</div>
+  <script>
+    let reminders = [];
+    const list = document.getElementById("list");
+    const empty = document.getElementById("empty");
+
+    function formatCountdown(ms) {
+      const total = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const mm = String(m).padStart(2, "0");
+      const ss = String(s).padStart(2, "0");
+      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function render() {
+      empty.hidden = reminders.length > 0;
+      list.replaceChildren(
+        ...reminders.map((r) => {
+          const li = document.createElement("li");
+          const remaining = r.fireAt - Date.now();
+
+          const countdown = document.createElement("span");
+          countdown.className = "countdown" + (remaining < 60_000 ? " soon" : "");
+          countdown.textContent = formatCountdown(remaining);
+
+          const info = document.createElement("div");
+          info.className = "info";
+          const task = document.createElement("div");
+          task.className = "task";
+          task.textContent = r.text;
+          const fires = document.createElement("div");
+          fires.className = "fires";
+          const at = new Date(r.fireAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+          fires.textContent = r.repeat
+            ? `⟳ every ${formatCountdown(r.intervalMs)} · next at ${at}`
+            : "fires at " + at;
+          info.append(task, fires);
+
+          const cancel = document.createElement("button");
+          cancel.className = "cancel";
+          cancel.title = "Cancel this reminder";
+          cancel.textContent = "✕";
+          cancel.addEventListener("click", () => window.api.cancelReminder(r.id));
+
+          li.append(countdown, info, cancel);
+          return li;
+        }),
+      );
+    }
+
+    document.getElementById("new").addEventListener("click", () => window.api.openInput());
+    window.api.onRemindersChanged((next) => {
+      reminders = next;
+      render();
+    });
+    window.api.getReminders().then((next) => {
+      reminders = next;
+      render();
+    });
+    setInterval(render, 500);
+  </script>
+</body>
+</html>
