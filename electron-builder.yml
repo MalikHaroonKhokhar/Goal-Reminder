@@ -1,0 +1,23 @@
+appId: com.malikharoon.goal-reminder
+productName: Goal Reminder
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  # Ad-hoc signature: valid for local use without a Developer ID certificate.
+  identity: "-"
+  target:
+    - dir
+    - dmg
+  # Menu-bar utility: never show a dock icon or appear in the app switcher.
+  extendInfo:
+    LSUIElement: 1
+dmg:
+  title: Goal Reminder
+  icon: build/icon.icns
+npmRebuild: false

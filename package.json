@@ -1,0 +1,22 @@
+{
+  "name": "mac-reminder-widget",
+  "version": "0.1.0",
+  "description": "macOS corner reminder widget with a pixel-art football goal celebration",
+  "main": "dist/main.js",
+  "private": true,
+  "author": "Malik Haroon Khokhar",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "npm run build && electron .",
+    "test-overlay": "npm run build && electron . --test-overlay",
+    "icon": "node scripts/gen-icon.mjs",
+    "package": "npm run build && npm run icon && electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.5.0"
+  }
+}
